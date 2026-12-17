@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop enrollment</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f0f4f5; color: #172b32; font: 16px/1.55 system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 38rem); margin: clamp(2rem, 9vh, 6rem) auto; }
+    h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.1; letter-spacing: -.045em; margin: 0; }
+    h2 { margin-top: 0; font-size: 1.25rem; }
+    header p { color: #485e66; margin-bottom: 1.5rem; }
+    section { background: #fff; border: 1px solid #c7d5d9; border-radius: 1rem; padding: clamp(1rem, 5vw, 2rem); }
+    label { display: block; font-weight: 600; }
+    input, select { width: 100%; margin: .35rem 0 1rem; padding: .65rem; border: 1px solid #849ba3; border-radius: .375rem; background: #fff; color: inherit; font: inherit; }
+    button { border: 1px solid #145b54; border-radius: .375rem; padding: .55rem 1rem; background: #145b54; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #fff; color: #145b54; }
+    button + button { margin-left: .35rem; }
+    :focus-visible { outline: 3px solid #976002; outline-offset: 3px; }
+    [role="alert"] { margin: -.5rem 0 1rem; color: #a12727; }
+    dl { margin-bottom: 1.5rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .65rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Workshop enrollment</h1>
+      <p>Choose a workshop, then review your selection before enrolling.</p>
+    </header>
+
+    <section id="details" aria-labelledby="details-title">
+      <h2 id="details-title">Your details</h2>
+      <form novalidate>
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="full-name" autocomplete="name" required>
+        <p id="name-error" role="alert" hidden>Enter your full name.</p>
+
+        <label for="workshop">Workshop</label>
+        <select id="workshop" name="workshop">
+          <option>Playwright Foundations</option>
+          <option>Debugging with Traces</option>
+        </select>
+
+        <button type="submit">Review enrollment</button>
+      </form>
+    </section>
+
+    <section id="review" aria-labelledby="review-title" hidden>
+      <h2 id="review-title" tabindex="-1">Review your enrollment</h2>
+      <dl>
+        <dt>Attendee</dt>
+        <dd id="review-name"></dd>
+        <dt>Workshop</dt>
+        <dd id="review-workshop"></dd>
+      </dl>
+      <button type="button" class="secondary" id="edit">Edit selection</button>
+      <button type="button" id="confirm">Confirm enrollment</button>
+    </section>
+
+    <section id="confirmation" aria-labelledby="confirmation-title" hidden>
+      <h2 id="confirmation-title" tabindex="-1">Enrollment confirmed</h2>
+      <p id="confirmation-summary"></p>
+    </section>
+  </main>
+
+  <script>
+    const details = document.querySelector('#details');
+    const review = document.querySelector('#review');
+    const confirmation = document.querySelector('#confirmation');
+    const fullName = document.querySelector('#full-name');
+    const workshop = document.querySelector('#workshop');
+    const nameError = document.querySelector('#name-error');
+
+    function showNameError(visible) {
+      nameError.hidden = !visible;
+      if (visible) {
+        fullName.setAttribute('aria-invalid', 'true');
+        fullName.setAttribute('aria-describedby', nameError.id);
+      } else {
+        fullName.removeAttribute('aria-invalid');
+        fullName.removeAttribute('aria-describedby');
+      }
+    }
+
+    fullName.addEventListener('input', () => {
+      if (fullName.value.trim()) showNameError(false);
+    });
+
+    document.querySelector('form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const attendee = fullName.value.trim();
+      showNameError(!attendee);
+      if (!attendee) {
+        fullName.focus();
+        return;
+      }
+
+      document.querySelector('#review-name').textContent = attendee;
+      document.querySelector('#review-workshop').textContent = workshop.value;
+      details.hidden = true;
+      review.hidden = false;
+      document.querySelector('#review-title').focus();
+    });
+
+    document.querySelector('#edit').addEventListener('click', () => {
+      review.hidden = true;
+      details.hidden = false;
+      workshop.focus();
+    });
+
+    document.querySelector('#confirm').addEventListener('click', () => {
+      document.querySelector('#confirmation-summary').textContent =
+        `${fullName.value.trim()} is enrolled in ${workshop.value}.`;
+      review.hidden = true;
+      confirmation.hidden = false;
+      document.querySelector('#confirmation-title').focus();
+    });
+  </script>
+</body>
+</html>

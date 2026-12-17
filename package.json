@@ -1,0 +1,14 @@
+{
+  "name": "playwright-enrollment-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node app/server.mjs",
+    "test": "playwright test",
+    "test:trace": "playwright test --trace on",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
